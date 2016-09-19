@@ -21,6 +21,24 @@ Change all the `:globalize` module calls to `:i18n` in your models :
 friendly_id :title, use: [:slugged, :finders, :i18n]
 ```
 
+### Missing table fields
+
+Since `para-i18n` stores default_locale's translations directly in the tables fields, you need to create back all the fields that only existed in the translations table.
+
+For example, if you translated a `'posts'` table `:title` and `:content` columns, you'll need to add back the `posts.title` and `posts.content` columns to your table :
+
+```ruby
+change_table :posts do |t|
+  t.string :title
+  t.text   :content
+end
+```
+
+### Adding the `_translations:jsonb` column to your tables
+
+Now, add the `_translations` column to all your needed models.
+
+
 ## 2. Migrate data
 
 To use this script, just copy-paste it to a `lib/tasks/para_i18n_migration.rake`, and fill the `TRANSLATIONS_TABLES` array as described.
@@ -71,14 +89,14 @@ namespace :para do
       translations_tables_config = TRANSLATIONS_TABLES.call
 
       if Hash === translations_tables_config.last
-        translated_tables = translations_tables_config[0..-2] + translations_tables_config.last.keys
+        translations_tables = translations_tables_config[0..-2] + translations_tables_config.last.keys
         translated_models = translations_tables_config.last
       else
-        translated_tables = translations_tables_config
+        translations_tables = translations_tables_config
         translated_models = {}
       end
 
-      translations_tables_config.each do |translations_table_name|
+      translations_tables.each do |translations_table_name|
         singular_table_name = translations_table_name.gsub(/_translations/, '')
         table_name = singular_table_name.pluralize
 
