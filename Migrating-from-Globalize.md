@@ -47,6 +47,8 @@ This script migrates your data and provides you with useful input to evaluate ho
 
 > **Note** : It is recommended to start by pulling your production database, try the migration script locally and, if the result is satisfying, apply it to your production database. This script has proven to work on several production apps, but is just a simple snippet.
 
+When configured, run the script with `rake para:i18n:migrate`.
+
 ```ruby
 # Add your globalize translations table to the TRANSLATIONS_TABLES array, like the following.
 #
